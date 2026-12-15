@@ -75,10 +75,10 @@ Cochez les cases au fur et à mesure (remplacez `[ ]` par `[x]`) et poussez ce f
 
 ### Étape 1 — Découvrir ROS 2 · Tuto 06
 
-- [ ] 🥉 Piloter la tortue au clavier ; lister et observer les nœuds et les topics (`node list`, `topic list`, `topic echo`, `topic info`, `rqt_graph`)
-- [ ] 🥈 Publier sur un topic avec `ros2 topic pub`, appeler un service (`/spawn`), lire et changer un paramètre
-- [ ] 🥇 Faire dessiner une figure à la tortue uniquement avec des commandes `ros2`
-- [ ] Réponses dans `reponses/etape1.md`, tag `etape1` poussé
+- [X] 🥉 Piloter la tortue au clavier ; lister et observer les nœuds et les topics (`node list`, `topic list`, `topic echo`, `topic info`, `rqt_graph`)
+- [X] 🥈 Publier sur un topic avec `ros2 topic pub`, appeler un service (`/spawn`), lire et changer un paramètre
+- [X] 🥇 Faire dessiner une figure à la tortue uniquement avec des commandes `ros2`
+- [X] Réponses dans `reponses/etape1.md`, tag `etape1` poussé
 
 ### Étape 2 — Publish / subscribe · Tuto 07
 
