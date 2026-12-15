@@ -1,26 +1,21 @@
-# Étape 0 — Mise en place
+## Identité
+- Nom : OULD BAMMOUNE Brahim
+- Type de machine : WSL
 
-## Qui et où
+## Étape 5 : paquets ROS 2
+OK      turtlesim
+OK      demo_nodes_py
+OK      robot_state_publisher
+OK      joint_state_publisher_gui
+OK      xacro
+OK      tf2_tools
+OK      moveit_py
+OK      moveit_resources_panda_moveit_config
+OK      rviz_visual_tools
 
-- **Nom :** 
-- **Machine utilisée :** VM université / Ubuntu sur mon PC / WSL sur mon PC *(gardez la bonne réponse)*
-- **Numéro de VM (= `ROS_DOMAIN_ID`) :** 
-
-## Vérification des paquets
-
-Collez ici le résultat de la boucle de vérification (Tuto 05, étape 5) :
-
-```text
-
-```
-
-## Vérification MoveIt
-
-Collez ici les dernières lignes affichées par `ros2 launch tp_moveit_py moveit_py.launch.py` (les lignes `[OK]`) :
-
-```text
-
-```
-
-## Remarques, difficultés
-
+## Étape 8 : vérification MoveIt
+OK  bras -> extended
+OK  bras -> ready
+OK  pince -> open
+OK  pince -> close
+Vérification réussi
