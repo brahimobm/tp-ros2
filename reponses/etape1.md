@@ -82,10 +82,25 @@ Réponses aux questions :
 Commandes utilisées :
 
 ```bash
+# 0. Effacer les traces
+ros2 service call /clear std_srvs/srv/Empty
 
+# 1. Lever le crayon et placer la tortue au sommet de l'étoile
+ros2 service call /turtle1/set_pen turtlesim/srv/SetPen "{r: 255, g: 0, b: 0, width: 3, 'off': 1}"
+ros2 service call /turtle1/teleport_absolute turtlesim/srv/TeleportAbsolute "{x: 5.544, y: 9.16, theta: 1.2566}"
+
+# 2. Baisser le crayon
+ros2 service call /turtle1/set_pen turtlesim/srv/SetPen "{r: 255, g: 0, b: 0, width: 3, 'off': 0}"
+
+# 3. Tracer les 5 branches : rotation de -144° puis avance de 7.6085
+for i in 1 2 3 4 5; do
+  echo "Branche $i"
+  ros2 service call /turtle1/teleport_relative turtlesim/srv/TeleportRelative "{linear: 7.6085, angular: -2.5133}"
+done
 ```
 
 Réponses aux questions :
+**Question 10 :** j'ai choisi de dessiner une étoile à 5 branches (pentagramme) de rayon 4, centrée dans la fenêtre (centre en 5,544 ; 5,544). Les services `set_pen` et `teleport_absolute` lèvent le crayon et placent la tortue au sommet sans tracer. Ensuite, la boucle `for` appelle 5 fois `teleport_relative` : la tortue tourne de -144° (`angular: -2.5133`) puis avance d'une branche (`linear: 7.6085`, soit 2 × R × sin 72°). Après 5 branches, elle revient à son point de départ.
 
 
 Capture (à enregistrer dans `images/`) :
