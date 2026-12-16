@@ -82,10 +82,10 @@ Cochez les cases au fur et à mesure (remplacez `[ ]` par `[x]`) et poussez ce f
 
 ### Étape 2 — Publish / subscribe · Tuto 07
 
-- [ ] 🥉 Créer le package `mon_package` et le nœud `bavard` ; le compiler, le lancer, l'observer avec les outils `ros2`
-- [ ] 🥈 Écrire le nœud abonné `ecouteur` ; faire les modifications guidées du tuto
-- [ ] 🥇 Faire communiquer votre nœud avec celui d'un voisin (même `ROS_DOMAIN_ID`), ou ajouter un paramètre ROS à `bavard`
-- [ ] Réponses dans `reponses/etape2.md`, tag `etape2` poussé
+- [X] 🥉 Créer le package `mon_package` et le nœud `bavard` ; le compiler, le lancer, l'observer avec les outils `ros2`
+- [X] 🥈 Écrire le nœud abonné `ecouteur` ; faire les modifications guidées du tuto
+- [X] 🥇 Faire communiquer votre nœud avec celui d'un voisin (même `ROS_DOMAIN_ID`), ou ajouter un paramètre ROS à `bavard`
+- [X] Réponses dans `reponses/etape2.md`, tag `etape2` poussé
 
 ### Étape 3 — Décrire et voir un robot · Tuto 08
 
@@ -106,9 +106,51 @@ Cochez les cases au fur et à mesure (remplacez `[ ]` par `[x]`) et poussez ce f
 ---
 
 ## Lancer mes réalisations
+### Étape 2 — nœuds `bavard` et `ecouteur`
 
-*(À compléter au fil des étapes : les commandes pour lancer vos nœuds et vos launch files.)*
+Compiler le workspace (une seule fois, et après chaque modification de `setup.py`) :
 
 ```bash
+cd ~/tp-ros2
+colcon build --symlink-install
+```
+
+Dans **chaque** terminal :
+
+```bash
+cd ~/tp-ros2 && source install/setup.bash
+```
+
+Terminal 1 : le nœud qui publie.
+
+```bash
+ros2 run mon_package bavard
+```
+
+Terminal 2 : le nœud qui s'abonne.
+
+```bash
+ros2 run mon_package ecouteur
+```
+
+Option (défi A) : changer le texte publié, au lancement ou pendant l'exécution.
+
+```bash
+ros2 run mon_package bavard --ros-args -p texte:="Salut"
+ros2 param set /bavard texte "Coucou"
+```
+
+Si vous collez ce bloc dans nano ou VS Code, copiez seulement son contenu, sans la ligne  markdown ```` d'ouverture ni la dernière ligne de fermeture. Vérifiez ensuite que le nombre de ``` du fichier reste pair :
+
+bash
+grep -c '```' README.md
+
+Si la section « Lancer mes réalisations » contient aussi vos commandes de turtlesim, laissez-les telles quelles. Vous pouvez y ajouter l'étoile de l'étape 1, dans un bloc ### Étape 1 — turtlesim, avec ros2 run turtlesim turtlesim_node et les commandes de dessin que vous avez déjà dans etape1.md.
+
+Pensez aussi à cocher les cases de l'Étape 2 dans le README (- [x]). Ensuite :
+
+bash
+git add README.md
+git commit -m "README : commandes de lancement de l'étape 2
 
 ```
