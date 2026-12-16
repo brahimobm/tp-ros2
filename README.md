@@ -108,14 +108,12 @@ Cochez les cases au fur et à mesure (remplacez `[ ]` par `[x]`) et poussez ce f
 ## Lancer mes réalisations
 ### Étape 2 — nœuds `bavard` et `ecouteur`
 
-Compiler le workspace (une seule fois, et après chaque modification de `setup.py`) :
 
 ```bash
 cd ~/tp-ros2
 colcon build --symlink-install
 ```
 
-Dans **chaque** terminal :
 
 ```bash
 cd ~/tp-ros2 && source install/setup.bash
@@ -133,24 +131,9 @@ Terminal 2 : le nœud qui s'abonne.
 ros2 run mon_package ecouteur
 ```
 
-Option (défi A) : changer le texte publié, au lancement ou pendant l'exécution.
+Option (défi A) 
 
 ```bash
 ros2 run mon_package bavard --ros-args -p texte:="Salut"
 ros2 param set /bavard texte "Coucou"
-```
-
-Si vous collez ce bloc dans nano ou VS Code, copiez seulement son contenu, sans la ligne  markdown ```` d'ouverture ni la dernière ligne de fermeture. Vérifiez ensuite que le nombre de ``` du fichier reste pair :
-
-bash
-grep -c '```' README.md
-
-Si la section « Lancer mes réalisations » contient aussi vos commandes de turtlesim, laissez-les telles quelles. Vous pouvez y ajouter l'étoile de l'étape 1, dans un bloc ### Étape 1 — turtlesim, avec ros2 run turtlesim turtlesim_node et les commandes de dessin que vous avez déjà dans etape1.md.
-
-Pensez aussi à cocher les cases de l'Étape 2 dans le README (- [x]). Ensuite :
-
-bash
-git add README.md
-git commit -m "README : commandes de lancement de l'étape 2
-
 ```
