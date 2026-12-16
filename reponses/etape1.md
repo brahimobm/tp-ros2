@@ -103,8 +103,9 @@ Réponses aux questions :
 **Question 10 :** j'ai choisi de dessiner une étoile à 5 branches (pentagramme) de rayon 4, centrée dans la fenêtre (centre en 5,544 ; 5,544). Les services `set_pen` et `teleport_absolute` lèvent le crayon et placent la tortue au sommet sans tracer. Ensuite, la boucle `for` appelle 5 fois `teleport_relative` : la tortue tourne de -144° (`angular: -2.5133`) puis avance d'une branche (`linear: 7.6085`, soit 2 × R × sin 72°). Après 5 branches, elle revient à son point de départ.
 
 
-Capture (à enregistrer dans `images/`) :
 
-![Capture étape 1](images/etape1.png)
+Capture :
+
+![Capture étape 1](images/etape1_etoile.png)
 
 ## Remarques, difficultés
