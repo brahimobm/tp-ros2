@@ -1,4 +1,4 @@
-# Étape 4 — Planifier avec MoveIt
+# Étape 4 — Planifier avec MoveIt · Tutos 09, 10 et 11
 
 Pour chaque palier atteint : les commandes utilisées, vos réponses aux questions de l'énoncé et une capture si elle est demandée. Laissez vides les paliers que vous n'avez pas faits.
 
