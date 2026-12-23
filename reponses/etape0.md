@@ -4,6 +4,7 @@
 
 - Nom : OULD BAMMOUNE Brahim
 - Type de machine : WSL
+- Numéro de domaine (`ROS_DOMAIN_ID`) : 49
 
 ## Étape 5 : paquets ROS 2
 
