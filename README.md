@@ -89,19 +89,19 @@ Cochez les cases au fur et à mesure (remplacez `[ ]` par `[x]`) et poussez ce f
 
 ### Étape 3 — Décrire et voir un robot · Tuto 08
 
-- [ ] 🥉 Package `mini_bras` : décrire le mini-bras en URDF, le vérifier (`check_urdf`), l'afficher dans RViz et le bouger avec les curseurs
-- [ ] 🥉 Observer les repères : `tf2_echo`, `view_frames`
-- [ ] 🥈 Ajouter un coude et une pince (trois articulations) ; un fichier launch qui démarre tout
-- [ ] 🥇 Réécrire la description en xacro
-- [ ] Réponses dans `reponses/etape3.md`, tag `etape3` poussé
+- [X] 🥉 Package `mini_bras` : décrire le mini-bras en URDF, le vérifier (`check_urdf`), l'afficher dans RViz et le bouger avec les curseurs
+- [X] 🥉 Observer les repères : `tf2_echo`, `view_frames`
+- [X] 🥈 Ajouter un coude et une pince (trois articulations) ; un fichier launch qui démarre tout
+- [X] 🥇 Réécrire la description en xacro
+- [X] Réponses dans `reponses/etape3.md`, tag `etape3` poussé
 
 ### Étape 4 — Planifier avec MoveIt · Tutos 09 et 10 (défi : Tuto 11)
 
-- [ ] 🥉 Dans RViz : planifier et exécuter un mouvement du Panda, aller à une pose nommée, ajouter un obstacle et replanifier
-- [ ] 🥉 Lancer `sequence.py` : pose nommée, puis pose cartésienne
-- [ ] 🥈 Compléter les TODO de `sequence.py` : pince, obstacle, trois poses qui contournent l'obstacle
-- [ ] 🥇 Prise et dépose simulée d'un objet (`prise.py`, Tuto 10), **ou** découvrir Gazebo et ros2_control (Tuto 11)
-- [ ] Réponses dans `reponses/etape4.md`, tag `etape4` poussé
+- [X] 🥉 Dans RViz : planifier et exécuter un mouvement du Panda, aller à une pose nommée, ajouter un obstacle et replanifier
+- [X] 🥉 Lancer `sequence.py` : pose nommée, puis pose cartésienne
+- [X] 🥈 Compléter les TODO de `sequence.py` : pince, obstacle, trois poses qui contournent l'obstacle
+- [X] 🥇 Prise et dépose simulée d'un objet (`prise.py`, Tuto 10), **ou** découvrir Gazebo et ros2_control (Tuto 11)
+- [X] Réponses dans `reponses/etape4.md`, tag `etape4` poussé
 
 ---
 
@@ -136,4 +136,33 @@ Option (défi A)
 ```bash
 ros2 run mon_package bavard --ros-args -p texte:="Salut"
 ros2 param set /bavard texte "Coucou"
+```
+
+### Étape 3 — mini-bras en URDF
+
+```bash
+cd ~/tp-ros2
+colcon build --symlink-install
+source install/setup.bash
+ros2 launch mini_bras mini_bras.launch.py
+```
+
+RViz s'ouvre avec le robot, et une fenêtre de curseurs permet de bouger `epaule`, `coude` et `glissiere` (le doigt de la pince). La description est dans `src/mini_bras/urdf/mini_bras.urdf.xacro`.
+
+### Étape 4 — Panda avec MoveItPy
+
+```bash
+cd ~/tp-ros2 && source install/setup.bash
+```
+
+Séquence : poses, pince, puis trois poses de part et d'autre d'un mur.
+
+```bash
+ros2 launch tp_moveit_py moveit_py.launch.py script:=sequence
+```
+
+Défi : prise et dépose d'un cube.
+
+```bash
+ros2 launch tp_moveit_py moveit_py.launch.py script:=prise
 ```

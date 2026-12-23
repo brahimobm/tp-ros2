@@ -1,0 +1,93 @@
+<?xml version="1.0"?>
+<robot name="mini_bras" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- Dimensions, en mètres -->
+  <xacro:property name="hauteur_base" value="0.3"/>
+  <xacro:property name="longueur_bras" value="0.4"/>
+  <xacro:property name="longueur_avant_bras" value="0.3"/>
+  <xacro:property name="course_doigt" value="0.03"/>
+
+  <!-- Couleurs -->
+  <material name="bleu"><color rgba="0.18 0.36 0.6 1"/></material>
+  <material name="jaune"><color rgba="1 0.8 0.2 1"/></material>
+  <material name="orange"><color rgba="0.9 0.45 0.1 1"/></material>
+  <material name="gris"><color rgba="0.5 0.5 0.5 1"/></material>
+  <material name="rouge"><color rgba="0.8 0.15 0.15 1"/></material>
+
+  <!-- Un segment : une barre le long de x et l'articulation qui la relie à son parent.
+       position : où se trouve l'articulation, dans le repère du parent. -->
+  <xacro:macro name="segment"
+               params="nom parent articulation longueur axe position butee effort couleur epaisseur:=0.04">
+    <link name="${nom}">
+      <visual>
+        <origin xyz="${longueur/2} 0 0"/>
+        <geometry><box size="${longueur} ${epaisseur} ${epaisseur}"/></geometry>
+        <material name="${couleur}"/>
+      </visual>
+    </link>
+
+    <joint name="${articulation}" type="revolute">
+      <parent link="${parent}"/>
+      <child  link="${nom}"/>
+      <origin xyz="${position}" rpy="0 0 0"/>
+      <axis   xyz="${axe}"/>
+      <limit lower="${-butee}" upper="${butee}" effort="${effort}" velocity="2.2"/>
+    </joint>
+  </xacro:macro>
+
+  <!-- Socle -->
+  <link name="base">
+    <visual>
+      <origin xyz="0 0 ${hauteur_base/2}"/>
+      <geometry><cylinder radius="0.05" length="${hauteur_base}"/></geometry>
+      <material name="bleu"/>
+    </visual>
+  </link>
+
+  <!-- Bras et avant-bras : deux appels de la même macro -->
+  <xacro:segment nom="bras" parent="base" articulation="epaule"
+                 longueur="${longueur_bras}" axe="0 0 1"
+                 position="0 0 ${hauteur_base}" butee="2.9" effort="80" couleur="jaune"/>
+
+  <xacro:segment nom="avant_bras" parent="bras" articulation="coude"
+                 longueur="${longueur_avant_bras}" axe="0 1 0"
+                 position="${longueur_bras} 0 0" butee="2.0" effort="40" couleur="orange"
+                 epaisseur="0.035"/>
+
+  <!-- Pince : paume avec un doigt fixe, et un doigt mobile qui coulisse -->
+  <link name="paume">
+    <visual>
+      <origin xyz="0.01 0 0"/>
+      <geometry><box size="0.02 0.08 0.04"/></geometry>
+      <material name="gris"/>
+    </visual>
+    <visual>
+      <origin xyz="0.05 -0.0225 0"/>
+      <geometry><box size="0.06 0.015 0.02"/></geometry>
+      <material name="gris"/>
+    </visual>
+  </link>
+
+  <joint name="poignet" type="fixed">
+    <parent link="avant_bras"/>
+    <child  link="paume"/>
+    <origin xyz="${longueur_avant_bras} 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <link name="doigt">
+    <visual>
+      <origin xyz="0.03 0 0"/>
+      <geometry><box size="0.06 0.015 0.02"/></geometry>
+      <material name="rouge"/>
+    </visual>
+  </link>
+
+  <joint name="glissiere" type="prismatic">
+    <parent link="paume"/>
+    <child  link="doigt"/>
+    <origin xyz="0.02 -0.0075 0" rpy="0 0 0"/>
+    <axis   xyz="0 1 0"/>
+    <limit lower="0" upper="${course_doigt}" effort="10" velocity="0.1"/>
+  </joint>
+
+</robot>

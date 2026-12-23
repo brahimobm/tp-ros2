@@ -1,0 +1,82 @@
+<?xml version="1.0"?>
+<robot name="mini_bras">
+
+  <link name="base">
+    <visual>
+      <origin xyz="0 0 0.15"/>
+      <geometry><cylinder radius="0.05" length="0.3"/></geometry>
+      <material name="bleu"><color rgba="0.18 0.36 0.6 1"/></material>
+    </visual>
+  </link>
+
+  <link name="bras">
+    <visual>
+      <origin xyz="0.2 0 0"/>
+      <geometry><box size="0.4 0.04 0.04"/></geometry>
+      <material name="jaune"><color rgba="1 0.8 0.2 1"/></material>
+    </visual>
+  </link>
+
+  <joint name="epaule" type="revolute">
+    <parent link="base"/>
+    <child  link="bras"/>
+    <origin xyz="0 0 0.3" rpy="0 0 0"/>
+    <axis   xyz="0 0 1"/>
+    <limit lower="-2.9" upper="2.9" effort="80" velocity="2.2"/>
+  </joint>
+
+  <!-- Avant-bras : barre de 30 cm, au bout du bras -->
+  <link name="avant_bras">
+    <visual>
+      <origin xyz="0.15 0 0"/>
+      <geometry><box size="0.3 0.035 0.035"/></geometry>
+      <material name="orange"><color rgba="0.9 0.45 0.1 1"/></material>
+    </visual>
+  </link>
+
+  <joint name="coude" type="revolute">
+    <parent link="bras"/>
+    <child  link="avant_bras"/>
+    <origin xyz="0.4 0 0" rpy="0 0 0"/>
+    <axis   xyz="0 1 0"/>
+    <limit lower="-2.0" upper="2.0" effort="40" velocity="2.2"/>
+  </joint>
+
+  <!-- Paume : une plaque et un doigt fixe, soudés à l'avant-bras -->
+  <link name="paume">
+    <visual>
+      <origin xyz="0.01 0 0"/>
+      <geometry><box size="0.02 0.08 0.04"/></geometry>
+      <material name="gris"><color rgba="0.5 0.5 0.5 1"/></material>
+    </visual>
+    <visual>
+      <origin xyz="0.05 -0.0225 0"/>
+      <geometry><box size="0.06 0.015 0.02"/></geometry>
+      <material name="gris"/>
+    </visual>
+  </link>
+
+  <joint name="poignet" type="fixed">
+    <parent link="avant_bras"/>
+    <child  link="paume"/>
+    <origin xyz="0.3 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Doigt mobile : coulisse de 0 (fermé) à 3 cm (ouvert) -->
+  <link name="doigt">
+    <visual>
+      <origin xyz="0.03 0 0"/>
+      <geometry><box size="0.06 0.015 0.02"/></geometry>
+      <material name="rouge"><color rgba="0.8 0.15 0.15 1"/></material>
+    </visual>
+  </link>
+
+  <joint name="glissiere" type="prismatic">
+    <parent link="paume"/>
+    <child  link="doigt"/>
+    <origin xyz="0.02 -0.0075 0" rpy="0 0 0"/>
+    <axis   xyz="0 1 0"/>
+    <limit lower="0" upper="0.03" effort="10" velocity="0.1"/>
+  </joint>
+
+</robot>
