@@ -2,7 +2,7 @@
 
 Pour chaque palier atteint : les commandes utilisées, vos réponses aux questions de l'énoncé et une capture si elle est demandée. Laissez vides les paliers que vous n'avez pas faits.
 
-Les questions des Tutos 09 et 10 ont les mêmes numéros : je les note **T09-Q1**, **T10-Q1**, etc.
+Les questions des Tutos 09, 10 et 11 ont les mêmes numéros : je les note **T09-Q1**, **T10-Q1**, etc.
 
 ## 🥉 Bronze — planification dans RViz, sequence.py
 
@@ -146,7 +146,9 @@ J'ai aussi ajouté à `plan_and_execute` le paramètre `essais` : voir les remar
 
 ## 🥇 Or — prise et dépose, ou Gazebo
 
-J'ai choisi la prise et dépose simulée : `prise.py`.
+J'ai fait les deux : la prise et dépose simulée (`prise.py`), puis le défi Gazebo (Tuto 11).
+
+### Prise et dépose (Tuto 10)
 
 Commandes utilisées :
 
@@ -185,8 +187,67 @@ Les difficultés et les solutions :
 
 Une fois attaché, le cube suit le bras et MoveIt en tient compte. Pour le vérifier : une descente trop basse, où seul le cube toucherait la table, est refusée avec le cube et acceptée sans.
 
+### Défi Gazebo (Tuto 11)
+
+Commandes utilisées :
+
+```bash
+# Étape 1 : Gazebo seul
+gz sim shapes.sdf
+
+# Étapes 2 à 4 : robot à roues
+ros2 launch gz_ros2_control_demos diff_drive_example.launch.py
+ros2 run gz_ros2_control_demos example_diff_drive --ros-args -p use_sim_time:=true   # voir les remarques
+ros2 control list_controllers
+ros2 node list
+ros2 topic list
+rqt_graph
+ros2 topic info /diff_drive_base_controller/cmd_vel
+ros2 topic pub --rate 10 /diff_drive_base_controller/cmd_vel geometry_msgs/msg/TwistStamped \
+  "{twist: {linear: {x: 0.5}, angular: {z: 0.5}}}"
+
+# Étape 5 : chariot
+ros2 launch gz_ros2_control_demos cart_example_position.launch.py
+ros2 run gz_ros2_control_demos example_position
+```
+
+**T11-Q1.** La forme tombe, de plus en plus vite, puis s'arrête sur le sol. Par exemple, le cube placé à 3 m retombe jusqu'à 0,5 m : c'est la hauteur de son centre quand il est posé, car il mesure 1 m. Ce comportement est impossible dans RViz : RViz affiche seulement les positions qu'on lui publie, sans masse, ni gravité, ni contact. Gazebo, lui, **calcule** le mouvement à chaque pas de temps.
+
+**T11-Q2.** C'est `joint_state_broadcaster` qui est présent dans les deux cas. Il lit l'état des articulations et le publie sur `/joint_states` : RViz et `robot_state_publisher` en ont besoin quel que soit le robot. Il ne commande rien. L'autre contrôleur dépend du robot : `diff_drive_base_controller` pour les roues, `panda_arm_controller` et `panda_hand_controller` pour le Panda.
+
+**T11-Q3.** `/clock` donne l'heure **simulée**. Le temps du simulateur n'avance pas comme le temps réel : il s'arrête quand on met en pause, et il ralentit si le calcul est trop lourd (environ 70 % de la vitesse réelle pendant mes essais). Les nœuds réglés avec `use_sim_time` suivent cette horloge. Sans elle, les vitesses, les délais et les dates des messages seraient faux par rapport à la simulation.
+
+**T11-Q4.**
+
+![Robot à roues dans Gazebo](images/etape4_gazebo.png)
+
+*Figure 4 : le robot à deux roues motrices tourne en rond dans Gazebo.*
+
+**T11-Q5.**
+
+| | Tortue (étape 1) | Robot à roues |
+| --- | --- | --- |
+| Topic | `/turtle1/cmd_vel` | `/diff_drive_base_controller/cmd_vel` |
+| Type | `Twist` | `TwistStamped` (un `Twist` avec une date) |
+| Qui reçoit la commande | Le simulateur directement | Un contrôleur de ros2_control |
+| Mouvement | Vitesse appliquée aussitôt | Accélération limitée, masse, contact des roues avec le sol |
+
+C'est le contrôleur `diff_drive_base_controller` qui calcule la vitesse de chaque roue, à partir de l'écartement des roues (L = 1,25 m) et de leur rayon (r = 0,3 m) :
+
+- roue gauche : (v - ω × L / 2) / r = (0,5 - 0,3125) / 0,3 = 0,63 rad/s ;
+- roue droite : (v + ω × L / 2) / r = (0,5 + 0,3125) / 0,3 = 2,71 rad/s.
+
+`/joint_states` donne bien 0,62 et 2,71 rad/s. La roue droite tourne plus vite, donc le robot tourne à gauche.
+
+**T11-Q6.** Le contrôleur a un délai de sécurité, `cmd_vel_timeout: 0.5` : s'il ne reçoit plus de commande pendant 0,5 s, il remet la vitesse à zéro. Avec la limite d'accélération, le robot est à l'arrêt environ une seconde après la dernière commande. Sur un vrai robot, c'est indispensable : si le programme plante ou si le réseau est coupé, le robot s'arrête au lieu de continuer sur sa lancée.
+
+**T11-Q7.** On commande en **vitesse** ce qui doit se déplacer librement, sans position finale précise : des roues, un convoyeur. On commande en **position** ce qui doit atteindre un endroit précis et y rester : une articulation de bras, un axe sur rail, une pince. Ici, le chariot va successivement en 0, -1, 1 puis 0 m.
+
+Le contrôleur du bras Panda reçoit de MoveIt une **trajectoire** : une suite de positions des 7 articulations, chacune avec une date (et des vitesses). Il calcule les positions intermédiaires et les envoie au matériel comme consignes de **position**. C'est le même type de contrôleur que pour le chariot : `JointTrajectoryController`, avec la même action `follow_joint_trajectory`.
+
 ## Remarques, difficultés
 
 - **Mur ajouté au mauvais moment.** Si le mur est ajouté alors que le bras est en (0,4 ; 0,2 ; 0,4), la pince est déjà dedans. MoveIt refuse alors tout mouvement (`CheckStartStateCollision failed`). Solution : revenir en `ready` avant d'ajouter le mur.
 - **Plans rejetés près du mur.** Environ un plan sur deux était refusé avec `Computed path is not valid` : le chemin frôlait un coin du mur, et la vérification finale le détectait. Le planificateur étant aléatoire, il suffit de redemander un plan : c'est le rôle du paramètre `essais` (1 par défaut, 10 autour du mur). Des lignes `[ERROR]` de MoveIt peuvent donc apparaître alors que le mouvement réussit ensuite.
 - **RViz n'affichait ni le mur ni les mouvements.** MoveItPy publie la scène sur `/monitored_planning_scene`, mais la configuration fournie écoutait `/moveit_cpp/monitored_planning_scene`. J'ai corrigé *Planning Scene Topic* dans `config/panda_moveit_py.rviz`.
+- **Le robot à roues ne s'arrêtait pas.** Après **Ctrl+C** sur `example_diff_drive`, il continuait à rouler. Ce programme date ses messages avec l'heure réelle, alors que le contrôleur utilise l'heure simulée : la dernière commande semble venir du futur et ne devient jamais trop ancienne. Avec `--ros-args -p use_sim_time:=true`, il s'arrête normalement. Avec `ros2 topic pub`, le problème n'existe pas : la date est vide et le contrôleur la remplace par la sienne.

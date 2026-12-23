@@ -166,3 +166,13 @@ Défi : prise et dépose d'un cube.
 ```bash
 ros2 launch tp_moveit_py moveit_py.launch.py script:=prise
 ```
+
+Défi Gazebo : robot à roues piloté par ros2_control (deux terminaux).
+
+```bash
+ros2 launch gz_ros2_control_demos diff_drive_example.launch.py
+```
+
+```bash
+ros2 run gz_ros2_control_demos example_diff_drive --ros-args -p use_sim_time:=true
+```
