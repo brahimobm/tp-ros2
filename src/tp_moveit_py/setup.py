@@ -25,6 +25,7 @@ setup(
         "console_scripts": [
             "verif = tp_moveit_py.verif:main",
             "sequence = tp_moveit_py.sequence:main",
+            "prise = tp_moveit_py.prise:main",
         ],
     },
 )

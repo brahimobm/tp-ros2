@@ -3,7 +3,7 @@
 Lancement :
     ros2 launch tp_moveit_py moveit_py.launch.py script:=sequence
 
-Complétez les parties marquées TODO. Pas besoin de recompiler après une modification
+Pas besoin de recompiler après une modification
 si le workspace a été compilé avec « colcon build --symlink-install ».
 """
 
@@ -17,9 +17,16 @@ from moveit_msgs.msg import CollisionObject
 from shape_msgs.msg import SolidPrimitive
 
 
-def plan_and_execute(robot, component, logger, sleep_time=1.0):
-    """Planifie vers le but défini, puis exécute. Renvoie True si tout s'est bien passé."""
-    plan = component.plan()
+def plan_and_execute(robot, component, logger, sleep_time=1.0, essais=1):
+    """Planifie vers le but défini, puis exécute. Renvoie True si tout s'est bien passé.
+
+    essais : nombre de tentatives de planification. Le planificateur est aléatoire : près d'un
+    obstacle, un plan peut être rejeté alors que le suivant est bon.
+    """
+    for _ in range(essais):
+        plan = component.plan()
+        if plan:
+            break
     if not plan:
         logger.error("Échec de la planification")
         return False
@@ -85,19 +92,30 @@ def main():
     arm.set_goal_state(pose_stamped_msg=pose_pince_vers_le_bas(0.4, 0.2, 0.4), pose_link="panda_link8")
     plan_and_execute(panda, arm, logger)
 
-    # 3. TODO : ouvrir puis fermer la pince
-    #    (groupe « hand », poses nommées « open » et « close »)
+    # 3. Ouvrir puis fermer la pince
+    for etat in ["open", "close"]:
+        hand.set_start_state_to_current_state()
+        hand.set_goal_state(configuration_name=etat)
+        plan_and_execute(panda, hand, logger)
 
-    # 4. TODO : ajouter un obstacle avec ajouter_boite(...) entre deux poses,
-    #    par exemple une boîte de 5 cm x 40 cm x 50 cm centrée en (0.45, 0.0, 0.25)
+    # 4. Ajouter le mur. Le bras repasse d'abord par « ready » : en (0.4, 0.2, 0.4), la pince
+    #    toucherait le mur et MoveIt refuserait de planifier (état de départ en collision).
+    arm.set_start_state_to_current_state()
+    arm.set_goal_state(configuration_name="ready")
+    plan_and_execute(panda, arm, logger)
+    ajouter_boite(scene, "mur", (0.45, 0.0, 0.25), (0.05, 0.4, 0.5))
 
-    # 5. TODO : enchaîner trois poses cartésiennes de part et d'autre de l'obstacle,
-    #    et vérifier dans RViz que le bras le contourne
+    # 5. Trois poses, d'un côté puis de l'autre du mur
+    for y in [0.3, -0.3, 0.3]:
+        arm.set_start_state_to_current_state()
+        arm.set_goal_state(pose_stamped_msg=pose_pince_vers_le_bas(0.45, y, 0.3), pose_link="panda_link8")
+        if plan_and_execute(panda, arm, logger, essais=10):
+            logger.info(f"Pose atteinte : y = {y}")
 
     # 6. Retour à la position de départ
     arm.set_start_state_to_current_state()
     arm.set_goal_state(configuration_name="ready")
-    plan_and_execute(panda, arm, logger)
+    plan_and_execute(panda, arm, logger, essais=10)
 
     rclpy.shutdown()
 
