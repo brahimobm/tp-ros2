@@ -1,4 +1,4 @@
-# Étape 2 — Publish / subscribe
+# Étape 2 — Publish / subscribe · Tuto 07
 
 Pour chaque palier atteint : les commandes utilisées, vos réponses aux questions de l'énoncé et une capture si elle est demandée. Laissez vides les paliers que vous n'avez pas faits.
 
