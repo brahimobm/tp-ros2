@@ -106,14 +106,17 @@ Cochez les cases au fur et à mesure (remplacez `[ ]` par `[x]`) et poussez ce f
 ---
 
 ## Lancer mes réalisations
+
 ### Étape 2 — nœuds `bavard` et `ecouteur`
 
+Compiler une fois :
 
 ```bash
 cd ~/tp-ros2
 colcon build --symlink-install
 ```
 
+Puis, dans chaque terminal :
 
 ```bash
 cd ~/tp-ros2 && source install/setup.bash
@@ -131,10 +134,15 @@ Terminal 2 : le nœud qui s'abonne.
 ros2 run mon_package ecouteur
 ```
 
-Option (défi A) 
+Option (défi A) : choisir le texte au lancement (terminal 1).
 
 ```bash
 ros2 run mon_package bavard --ros-args -p texte:="Salut"
+```
+
+Puis le changer pendant que le nœud tourne (terminal 3).
+
+```bash
 ros2 param set /bavard texte "Coucou"
 ```
 

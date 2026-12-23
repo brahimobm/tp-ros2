@@ -21,6 +21,7 @@ rqt_graph
 ```
 
 Réponses aux questions :
+
 **Question 1.** Deux programmes (deux nœuds) tournent. `turtlesim_node` (nœud `/turtlesim`) affiche la tortue dans la fenêtre. `turtle_teleop_key` (nœud `/teleop_turtle`) lit les flèches du clavier.
 
 **Question 2.** `/turtlesim` reçoit les ordres de vitesse sur le topic `/turtle1/cmd_vel` et publie la position de la tortue sur `/turtle1/pose`. Exemple de service : `/spawn` (aussi `/clear`, `/turtle1/set_pen`). Action : `/turtle1/rotate_absolute`.
@@ -29,8 +30,11 @@ Réponses aux questions :
 
 **Question 4.** `/turtle1/pose` décrit l'état de la tortue : le simulateur le publie en continu (environ 60 Hz), même si elle ne bouge pas. `/turtle1/cmd_vel` transporte des ordres : la télécommande ne les publie que lorsqu'on appuie sur une touche.
 
-**Question 5.**![Graphe de calcul rqt_graph](images/etape1_graphe.png)
-`/teleop_turtle` publie des messages sur le topic `/turtle1/cmd_vel` et `/turtlesim` s'y abonne.
+**Question 5.**
+
+![Graphe de calcul rqt_graph](images/etape1_graphe.png)
+
+`/teleop_turtle` publie des messages sur le topic `/turtle1/cmd_vel` et `/turtlesim` s'y abonne. Le graphe montre aussi l'action `/turtle1/rotate_absolute` : `/turtlesim` publie son avancement (`feedback`, `status`) et `/teleop_turtle` le reçoit.
 
 
 ## 🥈 Argent — topic pub, service, paramètre
@@ -69,7 +73,7 @@ ros2 action send_goal /turtle1/rotate_absolute turtlesim/action/RotateAbsolute "
 
 Réponses aux questions :
 
-**Question 6.** Le signe de `angular.z` donne le sens de rotation : positif = vers la gauche (sens antihoraire), négatif = vers la droite (sens horaire). Sa valeur donne la vitesse de rotation en rad/s : plus elle est grande, plus la tortue tourne vite, donc plus le cercle est serré. Avec une valeur non nulle pour `linear.y`, la tortue ne bouge pas : elle ne sait avancer que dans son axe (`linear.x`). Une voiture ne peut pas non plus se déplacer latéralement. Seuls des robots à roues omnidirectionnelles (roues mecanum) le peuvent.
+**Question 6.** Le signe de `angular.z` donne le sens de rotation : positif = vers la gauche (sens antihoraire), négatif = vers la droite (sens horaire). Sa valeur donne la vitesse de rotation en rad/s : plus elle est grande, plus la tortue tourne vite, donc plus le cercle est serré. Avec une valeur non nulle pour `linear.y`, la tortue ne bouge pas : par défaut, elle ne sait avancer que dans son axe (`linear.x`). Le paramètre `holonomic` de turtlesim, à `false` par défaut, commande ce comportement. Une voiture ne peut pas non plus se déplacer latéralement. Seuls des robots à roues omnidirectionnelles (roues mecanum) le peuvent.
 
 **Question 7.** Avec `turtle2` sont apparus les topics `/turtle2/cmd_vel`, `/turtle2/pose` et `/turtle2/color_sensor`. Pour la faire avancer, on publie sur `/turtle2/cmd_vel`, par exemple : `ros2 topic pub --once /turtle2/cmd_vel geometry_msgs/msg/Twist "{linear: {x: 2.0}}"`.
 
@@ -100,7 +104,8 @@ done
 ```
 
 Réponses aux questions :
-**Question 10 :** j'ai choisi de dessiner une étoile à 5 branches (pentagramme) de rayon 4, centrée dans la fenêtre (centre en 5,544 ; 5,544). Les services `set_pen` et `teleport_absolute` lèvent le crayon et placent la tortue au sommet sans tracer. Ensuite, la boucle `for` appelle 5 fois `teleport_relative` : la tortue tourne de -144° (`angular: -2.5133`) puis avance d'une branche (`linear: 7.6085`, soit 2 × R × sin 72°). Après 5 branches, elle revient à son point de départ.
+
+**Question 10.** j'ai choisi de dessiner une étoile à 5 branches (pentagramme) de rayon R = 4. Son centre est en (5,544 ; 5,16), un peu sous le milieu de la fenêtre (5,544 ; 5,544) : une étoile monte plus haut au-dessus de son centre (4) qu'elle ne descend en dessous (3,24), et ce décalage la centre visuellement. Le sommet est donc en y = 5,16 + 4 = 9,16. Les services `set_pen` et `teleport_absolute` lèvent le crayon et placent la tortue au sommet sans tracer. Ensuite, la boucle `for` appelle 5 fois `teleport_relative` : la tortue tourne de -144° (`angular: -2.5133`) puis avance d'une branche (`linear: 7.6085`, soit 2 × R × sin 72°). Après 5 branches, elle revient à son point de départ.
 
 
 

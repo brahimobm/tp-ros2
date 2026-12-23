@@ -18,4 +18,4 @@ OK  bras -> extended
 OK  bras -> ready
 OK  pince -> open
 OK  pince -> close
-Vérification réussi
+Vérification réussie

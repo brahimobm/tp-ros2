@@ -1,4 +1,5 @@
 import rclpy
+from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from std_msgs.msg import String
 
@@ -18,5 +19,8 @@ class Bavard(Node):
 
 def main():
     rclpy.init()
-    rclpy.spin(Bavard())
-    rclpy.shutdown()
+    try:
+        rclpy.spin(Bavard())
+    except (KeyboardInterrupt, ExternalShutdownException):
+        pass  # arrêt normal avec Ctrl+C
+    rclpy.try_shutdown()

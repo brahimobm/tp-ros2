@@ -30,6 +30,7 @@ rqt_graph
 ```
 
 Réponses aux questions :
+
 **Question 1.** Dans `package.xml`, les deux dépendances sont déclarées par deux balises `<depend>` : `<depend>rclpy</depend>` à la ligne 10 et `<depend>std_msgs</depend>` à la ligne 11. Ces lignes ont été générées par l'option `--dependencies rclpy std_msgs` de `ros2 pkg create`.
 
 **Question 2.** Il faut ajouter une ligne dans la liste `console_scripts` de `entry_points`, dans `setup.py` :
@@ -83,6 +84,7 @@ ros2 node list
 ```
 
 Réponses aux questions :
+
 **Question 5.** Avec `--symlink-install`, `colcon` ne copie pas mes fichiers Python dans `install/` : il y crée des liens vers les fichiers de `src/`. Quand je modifie le texte, la fréquence, le nom du topic ou le code du timer dans `bavard.py`, le fichier lu au lancement est donc déjà la nouvelle version. Il suffit d'arrêter le nœud (Ctrl+C) et de le relancer, car Python relit le fichier à chaque démarrage. Une recompilation n'est nécessaire que si je change la structure du package : ajout d'un exécutable dans `setup.py`, modification de `package.xml` ou ajout de fichiers launch ou de configuration.
 
 **Question 6.** Après le passage à `"bavardage"`, ces commandes montrent que `bavard` publie toujours :
@@ -123,6 +125,7 @@ ros2 param set /bavard texte "Coucou"
 ```
 
 Réponses aux questions :
+
 **Question 10.** J'ai choisi le défi A : rendre le texte de `bavard` réglable par un paramètre ROS. Dans `bavard.py`, j'ai ajouté deux lignes :
 
 ```python
@@ -140,13 +143,9 @@ Pendant l'exécution, `ros2 param set /bavard texte "Coucou"` répond `Set param
 
 *Figure 2 : `ecouteur` passe de « Salut » à « Coucou » après `ros2 param set /bavard texte "Coucou"`, sans relancer `bavard`.*
 
-Capture (à enregistrer dans `images/`) :
-
-![Capture étape 2](images/etape2.png)
-
-## Remarques, difficultés
 ## Remarques, difficultés
 
 - `colcon build` a échoué avec `IndentationError` : le bloc `entry_points` avait été collé à la place de tout le `setup.py`. J'ai restauré un `setup.py` complet. `Package 'mon_package' not found` n'était qu'une conséquence de cette compilation échouée.
 - Une parenthèse oubliée dans `declare_parameter`, puis une ligne collée dans `def publier(...)`, ont causé des `SyntaxError`. `python3 -m py_compile` m'a aidé à trouver la ligne fautive.
 - `ros2 run mon_package ecouteur` répondait `No executable found` : il fallait déclarer l'exécutable dans `setup.py`, puis recompiler et sourcer.
+- À l'arrêt avec Ctrl+C, les nœuds affichaient une longue erreur `KeyboardInterrupt`. Dans `main`, un `try` / `except` l'intercepte maintenant et le nœud s'arrête proprement.

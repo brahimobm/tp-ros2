@@ -14,7 +14,7 @@ setup(
     install_requires=['setuptools'],
     zip_safe=True,
     maintainer='hp',
-    maintainer_email='hp@todo.todo',
+    maintainer_email='brahim.obm03@gmail.com',
     description='Mon premier package ROS 2',
     license='Apache-2.0',
     tests_require=['pytest'],

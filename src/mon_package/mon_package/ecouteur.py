@@ -1,4 +1,5 @@
 import rclpy
+from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from std_msgs.msg import String
 
@@ -14,5 +15,8 @@ class Ecouteur(Node):
 
 def main():
     rclpy.init()
-    rclpy.spin(Ecouteur())
-    rclpy.shutdown()
+    try:
+        rclpy.spin(Ecouteur())
+    except (KeyboardInterrupt, ExternalShutdownException):
+        pass  # arrêt normal avec Ctrl+C
+    rclpy.try_shutdown()

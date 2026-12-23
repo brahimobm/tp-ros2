@@ -57,6 +57,10 @@ Quand le but est **dans** le mur, le robot orange devient rouge et la planificat
 
 C'est `joint_state_broadcaster` qui publie `/joint_states`.
 
+![Graphe rqt_graph de la démonstration](images/etape4_graphe.png)
+
+*Graphe de la démonstration : `/joint_state_broadcaster` publie `/joint_states`, et MoveIt échange avec les deux contrôleurs par des actions (`follow_joint_trajectory` pour le bras, `gripper_cmd` pour la pince).*
+
 **T09-Q7.** C'est ros2_control avec un **matériel simulé** (`mock_components/GenericSystem`) : il recopie les consignes comme si elles étaient aussitôt atteintes, sans calculer de physique. Pour piloter un vrai Panda, il faudrait remplacer ce composant par l'interface matérielle du robot (celle fournie par le fabricant, Franka), dans la description ros2_control. MoveIt, les contrôleurs et RViz resteraient en grande partie les mêmes, avec des vitesses et des limites de sécurité adaptées.
 
 ### Tuto 10 — MoveItPy
